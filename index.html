@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interest Calculator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      padding: 20px;
+    }
+    .container {
+      max-width: 700px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    h2 {
+      text-align: center;
+      color: #333;
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    input {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+    table, th, td {
+      border: 1px solid #ccc;
+    }
+    th, td {
+      padding: 10px;
+      text-align: center;
+    }
+    .print-btn {
+      margin-top: 20px;
+      background: #28a745;
+    }
+
+    /* Print only result section */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printSection, #printSection * {
+        visibility: visible;
+      }
+      #printSection {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Lakshmi Narsima Pan broker Interest Calculator</h2>
+
+    <label>Bill Number:</label>
+    <input type="text" id="billNumber" placeholder="Enter Bill Number">
+
+    <label>Principal Amount:</label>
+    <input type="number" id="amount" placeholder="Enter amount">
+
+    <label>Monthly Interest Rate (%):</label>
+    <input type="number" id="rate" placeholder="Enter monthly interest %">
+
+    <label>Start Date:</label>
+    <input type="date" id="startDate">
+
+    <label>End Date:</label>
+    <input type="date" id="endDate">
+
+    <button onclick="calculateInterest()">Calculate</button>
+
+    <!-- Print Section -->
+    <div id="printSection">
+      <div id="billHeader"></div>
+      <div id="result"></div>
+    </div>
+
+    <button class="print-btn" onclick="window.print()">Print Bill</button>
+  </div>
+
+  <script>
+    function calculateInterest() {
+      const billNumber = document.getElementById('billNumber').value;
+      const principal = parseFloat(document.getElementById('amount').value);
+      const rate = parseFloat(document.getElementById('rate').value);
+      const start = new Date(document.getElementById('startDate').value);
+      const end = new Date(document.getElementById('endDate').value);
+
+      if (!billNumber || isNaN(principal) || isNaN(rate) || !start || !end) {
+        alert("Please fill all fields correctly");
+        return;
+      }
+
+      // Custom 360-day calendar method
+      let d1 = start.getDate(), m1 = start.getMonth() + 1, y1 = start.getFullYear();
+      let d2 = end.getDate(), m2 = end.getMonth() + 1, y2 = end.getFullYear();
+
+      if (d2 < d1) {
+        d2 += 30;
+        m2 -= 1;
+      }
+      let days = d2 - d1;
+
+      if (m2 < m1) {
+        m2 += 12;
+        y2 -= 1;
+      }
+      let months = m2 - m1;
+      let years = y2 - y1;
+
+      // Add Bill Number Header
+      let billHeader = document.getElementById("billHeader");
+      billHeader.innerHTML = `<h3>Bill Number: ${billNumber}</h3>`;
+
+      let resultDiv = document.getElementById("result");
+      resultDiv.innerHTML = "";
+
+      let table = `<table><tr><th>Year</th><th>Interest</th><th>Total Amount</th></tr>`;
+
+      let currentAmount = principal;
+      for (let i = 1; i <= years; i++) {
+        let yearlyInterest = currentAmount * (rate/100) * 12;
+        currentAmount += yearlyInterest;
+        table += `<tr><td>Year ${i}</td><td>${yearlyInterest.toFixed(2)}</td><td>${currentAmount.toFixed(2)}</td></tr>`;
+      }
+
+      let remainingMonths = months;
+      let remainingDays = days;
+      if (remainingMonths > 0 || remainingDays > 0) {
+        let monthlyInterest = currentAmount * (rate/100);
+        let dailyInterest = monthlyInterest / 30;
+        let extraInterest = (monthlyInterest * remainingMonths) + (dailyInterest * remainingDays);
+        currentAmount += extraInterest;
+        table += `<tr><td>Remaining ${remainingMonths}M ${remainingDays}D</td><td>${extraInterest.toFixed(2)}</td><td>${currentAmount.toFixed(2)}</td></tr>`;
+      }
+
+      table += `</table>`;
+      resultDiv.innerHTML = table;
+    }
+  </script>
+</body>
+</html>
